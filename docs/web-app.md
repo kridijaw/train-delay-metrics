@@ -81,6 +81,24 @@ The WASM binary is about 34 MiB, over the 25 MiB per-file asset limit, so it is 
 
 `web/wrangler.jsonc` describes an assets-only Worker: it has no `main`, so no Worker code runs and every request is a free static asset request. `not_found_handling: "single-page-application"` answers unknown paths with `index.html` and status 200.
 
+## Results presentation
+
+The results must report exactly what `train-delay --input` prints for the same data. Any UI change keeps:
+
+- the same groups, in the same order, titled `Group N: <title>` (`findGroups`, `groupTitle`);
+- the same seven columns with the CLI's header text (`Train`, `Trips`, `Cancel`, `Delay<N>+`, `Prob%`, `Prob%+C`, `Dep Peak D+C` or `Arr Peak D+C`);
+- the same cell values (integer counts, `formatPercent`, `peakCell`) and the row order `runMany` returns;
+- the test hooks `data-testid="journey-group"` with `data-group`, `data-testid="result-row"` with `data-group`, `data-train`, `data-trips`, `data-cancel`, `data-delayed`, `data-peak`, and `data-testid="query-status"` with `data-state`.
+
+On top of that, the browser adds only presentation:
+
+- the peak window's count (`30 of 94`) after the peak cell;
+- muted rows below `LOW_SAMPLE_TRIPS` (10) scheduled trips, `Trips` plus `Cancel`;
+- bars behind `Prob%` and `Prob%+C`;
+- a closed column legend above the groups;
+- groups that fold, with the train list folded behind its count;
+- a train column that stays in view while the table scrolls sideways.
+
 ## Monthly refresh
 
 `.github/workflows/deploy-web.yml` runs at 04:17 UTC on the 5th of every month and can be started by hand from the Actions tab.
