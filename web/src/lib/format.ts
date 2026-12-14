@@ -1,4 +1,5 @@
 import type { JourneyGroup } from "./groupByStops";
+import type { DelayResult } from "../queries/delayStats";
 import { centerLabel, type PeakWindow } from "../queries/peakWindows";
 
 // Same digits as C/Ruby `format("%.Nf")`: rounds the exact binary value, ties to even.
@@ -40,6 +41,22 @@ export const formatPercent = (value: number | null) => (value === null ? "-" : f
 export function peakCell(peak: PeakWindow | undefined): string {
   if (!peak || peak.scheduled <= 0 || peak.percentage === null) return "-";
   return `${centerLabel(peak)} ${String(Math.round(peak.percentage)).padStart(3)}%`;
+}
+
+export function peakSample(peak: PeakWindow | undefined): string | null {
+  if (!peak || peakCell(peak) === "-") return null;
+  return `${peak.disrupted} of ${peak.scheduled}`;
+}
+
+export const LOW_SAMPLE_TRIPS = 10;
+
+export function isLowSample(r: Pick<DelayResult, "totalTrips" | "canceledTrips">): boolean {
+  return r.totalTrips + r.canceledTrips < LOW_SAMPLE_TRIPS;
+}
+
+export function barPercent(value: number | null): number {
+  if (value === null) return 0;
+  return Math.min(100, Math.max(0, value));
 }
 
 // CLI.format_group_title: "<from stations> -> <to stations not also in from>".

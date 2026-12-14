@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatFixed, formatPercent, groupTitle, peakCell } from "../src/lib/format";
+import { barPercent, formatFixed, formatPercent, groupTitle, isLowSample, peakCell, peakSample } from "../src/lib/format";
 
 describe("formatFixed", () => {
   it("rounds exact binary ties to even like Ruby format('%.2f')", () => {
@@ -39,6 +39,34 @@ describe("peakCell", () => {
     expect(peakCell({ weekday: 6, centerMinute: 21 * 60 + 31, scheduled: 2, disrupted: 2, percentage: 100 })).toBe("Sat 21:31 100%");
     expect(peakCell({ weekday: 1, centerMinute: 5, scheduled: 0, disrupted: 0, percentage: null })).toBe("-");
     expect(peakCell(undefined)).toBe("-");
+  });
+});
+
+describe("peakSample", () => {
+  it("matches the CLI's '%d of %d' and is null where peakCell prints a dash", () => {
+    expect(peakSample({ weekday: 0, centerMinute: 20 * 60 + 51, scheduled: 94, disrupted: 30, percentage: (100 * 30) / 94 })).toBe(
+      "30 of 94",
+    );
+    expect(peakSample({ weekday: 1, centerMinute: 5, scheduled: 0, disrupted: 0, percentage: null })).toBeNull();
+    expect(peakSample(undefined)).toBeNull();
+  });
+});
+
+describe("isLowSample", () => {
+  it("is true below 10 scheduled trips", () => {
+    expect(isLowSample({ totalTrips: 9, canceledTrips: 0 })).toBe(true);
+    expect(isLowSample({ totalTrips: 0, canceledTrips: 1 })).toBe(true);
+    expect(isLowSample({ totalTrips: 8, canceledTrips: 2 })).toBe(false);
+    expect(isLowSample({ totalTrips: 10, canceledTrips: 0 })).toBe(false);
+  });
+});
+
+describe("barPercent", () => {
+  it("clamps to 0..100 and maps null to 0", () => {
+    expect(barPercent(null)).toBe(0);
+    expect(barPercent(37.35)).toBe(37.35);
+    expect(barPercent(120)).toBe(100);
+    expect(barPercent(-1)).toBe(0);
   });
 });
 

@@ -1,6 +1,7 @@
 import { groupTitle } from "../lib/format";
 import type { JourneyGroup } from "../lib/groupByStops";
 import type { GroupDelays } from "./journey";
+import { Legend } from "./Legend";
 import { ResultsTable } from "./ResultsTable";
 
 export interface GroupView {
@@ -17,16 +18,22 @@ interface Props {
 export function JourneyGroups({ groups, threshold, windowText }: Props) {
   return (
     <div class="groups">
+      {groups.length > 0 && <Legend threshold={threshold} />}
       {groups.map(({ group, delays }, i) => {
         const key = group.evas.join(",");
         return (
-          <section class="group" key={key} data-testid="journey-group" data-group={key}>
-            <h2>
-              Group {i + 1}: {groupTitle(group)}
-            </h2>
-            <p class="trains">
-              {group.trains.length} train{group.trains.length === 1 ? "" : "s"}: {group.trains.join(", ")}
-            </p>
+          <details class="group" open key={key} data-testid="journey-group" data-group={key}>
+            <summary>
+              <h2>
+                Group {i + 1}: {groupTitle(group)}
+              </h2>
+            </summary>
+            <details class="trains">
+              <summary>
+                {group.trains.length} train{group.trains.length === 1 ? "" : "s"}
+              </summary>
+              <p>{group.trains.join(", ")}</p>
+            </details>
             {delays === null ? (
               <p class="hint">Computing delays...</p>
             ) : delays.rows.length === 0 ? (
@@ -34,7 +41,7 @@ export function JourneyGroups({ groups, threshold, windowText }: Props) {
             ) : (
               <ResultsTable groupKey={key} delays={delays} threshold={threshold} />
             )}
-          </section>
+          </details>
         );
       })}
     </div>
