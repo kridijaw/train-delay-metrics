@@ -2,6 +2,7 @@ import type { Db } from "../db/types";
 import { cutoffDate } from "../lib/cutoff";
 import { compareTrainNames } from "../lib/trainName";
 import { query } from "../sql/query";
+import type { Params } from "../sql/template";
 import { toList, toNumber, type OneOrMany } from "./params";
 
 export interface DelayResult {
@@ -37,9 +38,9 @@ export function delayOrCancelPercentage(r: DelayResult): number | null {
   return (100 * (r.delayedTrips + r.canceledTrips)) / scheduled;
 }
 
-// Per-stop mode with stationEva(s); destination-deduplicated mode (latest arrival
-// per train and day) with destinationEvas. Sorted by delayPercentage desc, null last.
-export async function runMany(db: Db, opts: RunManyOptions): Promise<DelayResult[]> {
+// Per-stop base with stationEva(s); destination-deduplicated base (latest arrival
+// per train and day) with destinationEvas.
+export function delayBase(opts: RunManyOptions): { base: string; names: string[]; params: Params } {
   const names = toList(opts.trainNames);
   if (names.length === 0) throw new Error("trainNames must not be empty");
 
@@ -53,13 +54,22 @@ export async function runMany(db: Db, opts: RunManyOptions): Promise<DelayResult
   }
   if (evas.length === 0) throw new Error("stationEva, stationEvas, or destinationEvas must be provided");
 
-  const base = destEvas.length > 0 ? "delay_base_destination" : "delay_base_per_stop";
-  const rows = await query(db, [base, "delay_stats"], {
-    train_names: names,
-    evas,
-    cutoff: cutoffDate(opts.today ?? new Date(), opts.monthsBack),
-    threshold: opts.thresholdMinutes,
-  });
+  return {
+    base: destEvas.length > 0 ? "delay_base_destination" : "delay_base_per_stop",
+    names,
+    params: {
+      train_names: names,
+      evas,
+      cutoff: cutoffDate(opts.today ?? new Date(), opts.monthsBack),
+      threshold: opts.thresholdMinutes,
+    },
+  };
+}
+
+// Sorted by delayPercentage desc, null last.
+export async function runMany(db: Db, opts: RunManyOptions): Promise<DelayResult[]> {
+  const { base, names, params } = delayBase(opts);
+  const rows = await query(db, [base, "delay_stats"], params);
 
   const seen = new Map<string, DelayResult>();
   for (const row of rows) {
