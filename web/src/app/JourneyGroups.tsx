@@ -1,6 +1,7 @@
 import { groupTitle } from "../lib/format";
 import type { JourneyGroup } from "../lib/groupByStops";
 import type { GroupDelays } from "./journey";
+import { DelayCharts } from "./DelayCharts";
 import { Legend } from "./Legend";
 import { ResultsTable } from "./ResultsTable";
 
@@ -39,7 +40,10 @@ export function JourneyGroups({ groups, threshold, windowText }: Props) {
             ) : delays.rows.length === 0 ? (
               <p class="hint">No trips found in the last {windowText}.</p>
             ) : (
-              <ResultsTable groupKey={key} delays={delays} threshold={threshold} />
+              <>
+                <ResultsTable groupKey={key} delays={delays} threshold={threshold} />
+                <DelayCharts minutes={delays.minutes} months={delays.months} threshold={threshold} />
+              </>
             )}
           </details>
         );

@@ -258,6 +258,61 @@ details.trains summary {
   }
 }
 
+details.charts {
+  margin-top: 0.75rem;
+}
+
+details.charts summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.chart-grid figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.chart-grid figcaption {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.chart svg {
+  display: block;
+}
+
+.chart .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart .tick {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart .dot {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
 .attribution {
   margin-top: 2rem;
   font-size: 0.85rem;

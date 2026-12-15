@@ -2,6 +2,7 @@ import type { Db } from "../db/types";
 import { groupByStops, type JourneyGroup } from "../lib/groupByStops";
 import { peakCell } from "../lib/format";
 import { trainCoverage, trainsByStation } from "../queries/connections";
+import { delayByMinute, delayByMonth, type MinuteCount, type MonthCount } from "../queries/delayCharts";
 import { delayOrCancelPercentage, runMany, type DelayResult } from "../queries/delayStats";
 import { peakWindows, type PeakWindow } from "../queries/peakWindows";
 
@@ -22,6 +23,8 @@ export interface ResultRow extends DelayResult {
 export interface GroupDelays {
   timeSource: "dep" | "arr";
   rows: ResultRow[];
+  minutes: MinuteCount[];
+  months: MonthCount[];
 }
 
 // Months back from `today` far enough that the cutoff lands before `minDate`,
@@ -67,11 +70,13 @@ export async function groupDelays(
 
   const results = await runMany(db, runArgs);
   const peaks = await peakWindows(db, peakArgs);
+  const minutes = await delayByMinute(db, runArgs);
+  const months = await delayByMonth(db, runArgs);
   const rows = results
     .filter((r) => r.totalTrips !== 0 || r.canceledTrips !== 0)
     .map((r) => {
       const peak = peaks.get(r.trainName);
       return { ...r, delayOrCancelPercentage: delayOrCancelPercentage(r), peak, peakCell: peakCell(peak) };
     });
-  return { timeSource, rows };
+  return { timeSource, rows, minutes, months };
 }
