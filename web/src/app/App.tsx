@@ -46,10 +46,15 @@ export function App() {
   const [status, setStatus] = useState<Status>({ state: "idle", message: "" });
   const [notice, setNotice] = useState<string | null>(null);
   const [groups, setGroups] = useState<GroupView[]>([]);
-  const [shown, setShown] = useState<{ threshold: number; windowText: string }>({
+  const [shown, setShown] = useState<{ threshold: number; windowText: string; req: UrlState | null }>({
     threshold: initial.threshold,
     windowText: windowLabel(initial.months),
+    req: null,
   });
+  const [queryOpen, setQueryOpen] = useState(true);
+  const collapsed = !queryOpen && shown.req !== null;
+  const querySection = useRef<HTMLElement>(null);
+  const wasOpen = useRef(true);
 
   const runId = useRef(0);
   const chain = useRef<Promise<void>>(Promise.resolve());
@@ -87,7 +92,7 @@ export function App() {
     const today = new Date();
     const cover = coverage(dataset.files);
     const windowText = req.months === "all" ? "available data" : windowLabel(req.months);
-    setShown({ threshold: req.threshold, windowText });
+    setShown({ threshold: req.threshold, windowText, req });
     setGroups([]);
     setNotice(null);
 
@@ -139,6 +144,7 @@ export function App() {
     const dataset = manifest?.datasets[req.dataset];
     if (!dataset || req.from.length === 0 || req.to.length === 0) return;
     const id = ++runId.current;
+    setQueryOpen(false);
     window.history.replaceState(null, "", serializeUrlState(req));
     setStatus({ state: "loading", message: "Starting..." });
     chain.current = chain.current
@@ -179,6 +185,11 @@ export function App() {
     };
   }, [ds, datasetName]);
 
+  useEffect(() => {
+    if (queryOpen && !wasOpen.current) querySection.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+    wasOpen.current = queryOpen;
+  }, [queryOpen]);
+
   const autoRan = useRef(false);
   useEffect(() => {
     if (!manifest || autoRan.current) return;
@@ -189,6 +200,7 @@ export function App() {
 
   const busy = status.state === "loading";
   const noMatch = allTrains ? "No station matches." : "No long-distance station matches.";
+  const names = (evas: string[]) => evas.map((eva) => stationsByEva.get(eva)?.name ?? eva).join(", ");
 
   return (
     <>
@@ -205,24 +217,36 @@ export function App() {
         )}
       </header>
       <main>
-        <div class="pickers">
-          <StationPicker id="from" label="From" noMatch={noMatch} stations={stations} stationsByEva={stationsByEva} value={from} onChange={setFrom} />
-          <StationPicker id="to" label="To" noMatch={noMatch} stations={stations} stationsByEva={stationsByEva} value={to} onChange={setTo} />
-        </div>
-        <Controls
-          months={months}
-          threshold={threshold}
-          types={presentTypes}
-          exclude={exclude}
-          allTrains={manifest?.datasets.all ? allTrains : null}
-          canRun={!!ds && from.selected.length > 0 && to.selected.length > 0}
-          busy={busy}
-          onMonths={setMonths}
-          onThreshold={setThreshold}
-          onExclude={setExclude}
-          onAllTrains={(on) => setDatasetName(on ? "all" : DATASET)}
-          onRun={() => run(current())}
-        />
+        {collapsed && shown.req && (
+          <div class="query-bar" data-testid="query-bar">
+            <p>
+              {names(shown.req.from)} → {names(shown.req.to)} · {shown.windowText} · Delay {shown.threshold}+
+            </p>
+            <button type="button" onClick={() => setQueryOpen(true)}>
+              Change
+            </button>
+          </div>
+        )}
+        <section class="query" ref={querySection} hidden={collapsed}>
+          <div class="pickers">
+            <StationPicker id="from" label="From" noMatch={noMatch} stations={stations} stationsByEva={stationsByEva} value={from} onChange={setFrom} />
+            <StationPicker id="to" label="To" noMatch={noMatch} stations={stations} stationsByEva={stationsByEva} value={to} onChange={setTo} />
+          </div>
+          <Controls
+            months={months}
+            threshold={threshold}
+            types={presentTypes}
+            exclude={exclude}
+            allTrains={manifest?.datasets.all ? allTrains : null}
+            canRun={!!ds && from.selected.length > 0 && to.selected.length > 0}
+            busy={busy}
+            onMonths={setMonths}
+            onThreshold={setThreshold}
+            onExclude={setExclude}
+            onAllTrains={(on) => setDatasetName(on ? "all" : DATASET)}
+            onRun={() => run(current())}
+          />
+        </section>
         <p class={`status status-${status.state}`} data-testid="query-status" data-state={status.state} role="status">
           {status.message}
         </p>

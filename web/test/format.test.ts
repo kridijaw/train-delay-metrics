@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barPercent, formatFixed, formatPercent, groupTitle, isLowSample, peakCell, peakSample } from "../src/lib/format";
+import { barPercent, formatFixed, formatPercent, groupTitle, groupTitleParts, isLowSample, peakCell, peakSample } from "../src/lib/format";
 
 describe("formatFixed", () => {
   it("rounds exact binary ties to even like Ruby format('%.2f')", () => {
@@ -71,16 +71,24 @@ describe("barPercent", () => {
 });
 
 describe("groupTitle", () => {
+  const group = {
+    evas: ["A", "B", "C"],
+    from: ["A", "B"],
+    to: ["C"],
+    stations: { A: "Berlin Hbf", C: "Köln Hbf" },
+    trains: ["ICE 1"],
+  };
+
   it("matches CLI.format_group_title", () => {
-    const group = {
-      evas: ["A", "B", "C"],
-      from: ["A", "B"],
-      to: ["C"],
-      stations: { A: "Berlin Hbf", C: "Köln Hbf" },
-      trains: ["ICE 1"],
-    };
     expect(groupTitle(group)).toBe("Berlin Hbf (A), B -> Köln Hbf (C)");
     expect(groupTitle({ ...group, from: [], to: [] })).toBe("EVAs Berlin Hbf (A), B, Köln Hbf (C)");
     expect(groupTitle({ ...group, to: ["A"] })).toBe("Berlin Hbf (A), B");
+  });
+
+  it("splits into parts that join back to the title, with EVA codes marked", () => {
+    for (const g of [group, { ...group, from: [], to: [] }, { ...group, to: ["A"] }]) {
+      expect(groupTitleParts(g).map((p) => p.text).join("")).toBe(groupTitle(g));
+    }
+    expect(groupTitleParts(group).filter((p) => p.eva).map((p) => p.text)).toEqual(["(A)", "(C)"]);
   });
 });

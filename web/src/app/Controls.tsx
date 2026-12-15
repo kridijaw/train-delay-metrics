@@ -31,7 +31,7 @@ export function Controls(props: Props) {
         onRun();
       }}
     >
-      <label>
+      <label class="ctl-window">
         Window
         <select value={String(months)} onChange={(e) => onMonths(parseMonths(e.currentTarget.value))}>
           {WINDOW_OPTIONS.map((m) => (
@@ -41,7 +41,7 @@ export function Controls(props: Props) {
           ))}
         </select>
       </label>
-      <label>
+      <label class="ctl-threshold">
         Delay threshold (min)
         <input
           type="number"
@@ -76,7 +76,7 @@ export function Controls(props: Props) {
           ))}
         </fieldset>
       )}
-      <button type="submit" disabled={!canRun}>
+      <button type="submit" class="ctl-run" disabled={!canRun}>
         {busy ? "Running..." : "Find trains"}
       </button>
     </form>

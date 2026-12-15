@@ -1,4 +1,4 @@
-import { groupTitle } from "../lib/format";
+import { groupTitleParts } from "../lib/format";
 import type { JourneyGroup } from "../lib/groupByStops";
 import type { GroupDelays } from "./journey";
 import { DelayCharts } from "./DelayCharts";
@@ -26,7 +26,16 @@ export function JourneyGroups({ groups, threshold, windowText }: Props) {
           <details class="group" open key={key} data-testid="journey-group" data-group={key}>
             <summary>
               <h2>
-                Group {i + 1}: {groupTitle(group)}
+                Group {i + 1}:{" "}
+                {groupTitleParts(group).map((p, j) =>
+                  p.eva ? (
+                    <span class="eva" key={j}>
+                      {p.text}
+                    </span>
+                  ) : (
+                    p.text
+                  ),
+                )}
               </h2>
             </summary>
             <details class="trains">

@@ -59,16 +59,24 @@ export function barPercent(value: number | null): number {
   return Math.min(100, Math.max(0, value));
 }
 
+interface TitlePart {
+  text: string;
+  eva: boolean;
+}
+
+export function groupTitleParts(group: JourneyGroup): TitlePart[] {
+  const label = (eva: string): TitlePart[] =>
+    group.stations[eva] ? [{ text: `${group.stations[eva]} `, eva: false }, { text: `(${eva})`, eva: true }] : [{ text: eva, eva: false }];
+  const list = (evas: string[]) => evas.flatMap((e, i) => (i === 0 ? label(e) : [{ text: ", ", eva: false }, ...label(e)]));
+  if (group.from.length === 0 && group.to.length === 0) return [{ text: "EVAs ", eva: false }, ...list(group.evas)];
+  const fromPart = list(group.from);
+  const toPart = list(group.to.filter((e) => !group.from.includes(e)));
+  if (fromPart.length === 0) return toPart;
+  if (toPart.length === 0) return fromPart;
+  return [...fromPart, { text: " -> ", eva: false }, ...toPart];
+}
+
 // CLI.format_group_title: "<from stations> -> <to stations not also in from>".
 export function groupTitle(group: JourneyGroup): string {
-  const label = (eva: string) => (group.stations[eva] ? `${group.stations[eva]} (${eva})` : eva);
-  if (group.from.length === 0 && group.to.length === 0) return `EVAs ${group.evas.map(label).join(", ")}`;
-  const fromPart = group.from.map(label).join(", ");
-  const toPart = group.to
-    .filter((e) => !group.from.includes(e))
-    .map(label)
-    .join(", ");
-  if (fromPart === "") return toPart;
-  if (toPart === "") return fromPart;
-  return `${fromPart} -> ${toPart}`;
+  return groupTitleParts(group).map((p) => p.text).join("");
 }
