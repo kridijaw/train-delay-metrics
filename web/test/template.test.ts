@@ -36,8 +36,8 @@ describe("load", () => {
     train_types: ["ICE"],
   };
 
-  it("finds all 13 shared SQL files", () => {
-    expect(names()).toHaveLength(13);
+  it("finds all 15 shared SQL files", () => {
+    expect(names()).toHaveLength(15);
     expect(names()).toContain("delay_stats");
   });
 

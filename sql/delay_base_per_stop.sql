@@ -1,5 +1,5 @@
 WITH base AS (
-  SELECT train_name, delay_in_min, is_canceled
+  SELECT train_name, delay_in_min, is_canceled, arrival_planned_time
   FROM stop_events
   WHERE train_name IN ({{train_names*}})
     AND eva IN ({{evas*}})
