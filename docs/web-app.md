@@ -8,6 +8,8 @@ The web app in `web/` runs the same three-step workflow as the CLIs (find statio
 
 All queries live in `sql/*.sql` at the repo root. The Ruby CLI (`TrainDelayMetrics::Sql`) and the browser (`web/src/sql/`) load the same files, so `bundle exec rspec` and `npm test` both guard one source of truth.
 
+`delay_by_minute.sql` and `delay_by_month.sql` feed the web charts only and have no CLI caller, so `npm test` alone checks their results (`spec/sql_spec.rb` still expands them). They live in `sql/` because they run on top of the same `delay_base_*.sql` files as `delay_stats.sql`, so the charts count trips exactly as the table does. Give one a Ruby spec when the CLI starts using it.
+
 Each file reads from a fixed relation `stop_events`. Each host creates it as a view over its Parquet files: Ruby over the `--data` glob, the browser over the files it fetched for the current query (`web/src/db/view.ts`).
 
 Files use three markers, expanded left to right so bind order follows text order:
@@ -98,6 +100,7 @@ On top of that, the browser adds only presentation:
 - a closed column legend above the groups;
 - groups that fold, with the train list folded behind its count;
 - a train column that stays in view while the table scrolls sideways.
+- two charts per group, folded under `Charts` below the table, pooled over the group's trains: `Prob%` at every delay threshold from 0 to 60 minutes (further when the threshold is higher), and `Prob%` by arrival month. A group with fewer than `LOW_SAMPLE_TRIPS` trips that ran shows no charts, and a month below it is a gap in the line. `npm test` checks that both charts agree with the table at the chosen threshold.
 
 ## Monthly refresh
 

@@ -287,7 +287,7 @@ bundle exec rspec
 (cd web && npm test)
 ```
 
-Both suites run the shared `sql/` files, so a query change is checked from Ruby and from JavaScript.
+Both suites run the shared `sql/` files, so a query change is checked from Ruby and from JavaScript. The two files that only the web charts use are checked by `npm test` alone (see [docs/web-app.md](docs/web-app.md#shared-sql)).
 
 The test suite builds tiny synthetic Parquet fixtures via DuckDB and asserts the queries return the expected counts — no network, no real dataset required.
 
