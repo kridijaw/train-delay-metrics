@@ -95,12 +95,29 @@ The results must report exactly what `train-delay --input` prints for the same d
 On top of that, the browser adds only presentation:
 
 - the peak window's count (`30 of 94`) after the peak cell;
-- muted rows below `LOW_SAMPLE_TRIPS` (10) scheduled trips, `Trips` plus `Cancel`;
+- muted rows below `LOW_SAMPLE_TRIPS` (10) scheduled trips, `Trips` plus `Cancel`, whose bars are drawn hatched;
 - bars behind `Prob%` and `Prob%+C`;
 - a closed column legend above the groups;
 - groups that fold, with the train list folded behind its count;
+- each group as a card whose heading shows the EVA codes muted (`groupTitleParts`, whose joined text equals `groupTitle`);
 - a train column that stays in view while the table scrolls sideways.
 - two charts per group, folded under `Charts` below the table, pooled over the group's trains: `Prob%` at every delay threshold from 0 to 60 minutes (further when the threshold is higher), and `Prob%` by arrival month. A group with fewer than `LOW_SAMPLE_TRIPS` trips that ran shows no charts, and a month below it is a gap in the line. `npm test` checks that both charts agree with the table at the chosen threshold.
+- a one-line query bar (`data-testid="query-bar"`) that replaces the query card once a query runs, naming the stations, the window and the threshold, with a `Change` button that brings the full form back.
+
+## Visual design
+
+All shared style values (colors, spacing, radii, font sizes) are custom properties in the `:root` blocks of `web/src/app/styles.css`, one for light and one for dark. Every color in the file reads from one of them, except the neutral black used for shadows and hover darkening. Use a color by its role:
+
+- `--accent` for interactive things only: links, buttons, focus rings, checkboxes.
+- `--bad` for data only: the table bars and the chart line and dots.
+- `--error` for messages: `.status-error` and `.notice`.
+- `--muted` for secondary text: EVA codes, hints, table headers, legends.
+
+Every text and background pair meets 4.5:1 contrast in both schemes; check a new value against both `:root` blocks before using it.
+
+The page uses the `system-ui` font stack only, with no web font download.
+
+No Deutsche Bahn branding: no DB red, no DB typeface, no logo-like marks. The site is about DB and must not pass for an official DB page.
 
 ## Monthly refresh
 
